@@ -19,3 +19,7 @@
   margin: 0;
   font-size: 1.25rem;
 }
+.header {
+  position: relative;  /* línea nueva */
+  /* acá siguen tus estilos */
+}

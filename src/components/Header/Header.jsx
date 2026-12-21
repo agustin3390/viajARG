@@ -1,5 +1,6 @@
 import styles from './Header.module.css'
 import { useState } from 'react';
+import Menu from '../Menu/Menu';
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -11,7 +12,7 @@ function Header() {
         ☰
       </button>
       <h1 className={styles.title}>ViajARG</h1>
-      {isMenuOpen && <p>Menú abierto</p>}
+      {isMenuOpen && <Menu />}
     </header>
   )
 }
