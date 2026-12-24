@@ -1,9 +1,11 @@
 import { Link, useParams } from 'react-router'
 import restaurantes from '../features/restaurantes/restaurantes'
+import useUbicacion from '../features/ubicacion/useUbicacion'
 import styles from './Restaurantes.module.css'
 
 function DetalleRestaurante() {
   const { id } = useParams()
+  const { ubicacion, error, cargando, pedirUbicacion } = useUbicacion()
   const restaurante = restaurantes.find((r) => r.id === Number(id))
 
   if (!restaurante) {
@@ -16,7 +18,10 @@ function DetalleRestaurante() {
   }
 
   const destino = `${restaurante.direccion}, ${restaurante.barrio}, Buenos Aires, Argentina`
-  const urlMapa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`
+  let urlMapa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`
+  if (ubicacion) {
+    urlMapa += `&origin=${ubicacion.latitud},${ubicacion.longitud}`
+  }
 
   return (
     <main className={styles.pagina}>
@@ -25,6 +30,13 @@ function DetalleRestaurante() {
       <p>{restaurante.tipo} en {restaurante.barrio}</p>
       <p>{restaurante.direccion}</p>
       <p>Precio: {restaurante.precio}</p>
+      <p>
+        <button type="button" onClick={pedirUbicacion} disabled={cargando}>
+          {cargando ? 'Buscando…' : 'Usar mi ubicación'}
+        </button>
+      </p>
+      {ubicacion && <p>Ubicación lista. El recorrido va a salir desde donde estás.</p>}
+      {error && <p role="alert">{error}</p>}
       <a className={styles.boton} href={urlMapa} target="_blank" rel="noreferrer">
         Cómo llegar
       </a>
