@@ -1,10 +1,13 @@
+import { Link } from 'react-router'
 import styles from './TarjetaRestaurante.module.css'
 
-function TarjetaRestaurante({ nombre, barrio, tipo, precio, direccion }) {
+function TarjetaRestaurante({ id, nombre, barrio, tipo, precio, direccion }) {
   return (
     <article className={styles.tarjeta}>
       <div className={styles.fila}>
-        <h2 className={styles.nombre}>{nombre}</h2>
+        <h2 className={styles.nombre}>
+          <Link to={`/restaurantes/${id}`}>{nombre}</Link>
+        </h2>
         <span aria-label={`Nivel de precio ${precio.length} de 3`}>{precio}</span>
       </div>
       <p className={styles.detalle}>{tipo} en {barrio}</p>
