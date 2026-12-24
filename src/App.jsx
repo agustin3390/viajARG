@@ -1,19 +1,19 @@
 import { Routes, Route } from 'react-router';
-import Header from './components/Header/Header';
-import Home from './pages/Home';
-import Restaurants from './pages/Restaurants';
-import Activities from './pages/Activities';
-import Lodging from './pages/Lodging';
+import Encabezado from './components/Encabezado/Encabezado';
+import Inicio from './pages/Inicio';
+import Restaurantes from './pages/Restaurantes';
+import Actividades from './pages/Actividades';
+import Hospedaje from './pages/Hospedaje';
 
 function App() {
   return (
     <>
-      <Header />
+      <Encabezado />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/restaurants" element={<Restaurants />} />
-        <Route path="/activities" element={<Activities />} />
-        <Route path="/lodging" element={<Lodging />} />
+        <Route path="/" element={<Inicio />} />
+        <Route path="/restaurantes" element={<Restaurantes />} />
+        <Route path="/actividades" element={<Actividades />} />
+        <Route path="/hospedaje" element={<Hospedaje />} />
       </Routes>
     </>
   );

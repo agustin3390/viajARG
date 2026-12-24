@@ -1,5 +1,5 @@
-function Activities() {
+function Actividades() {
   return <h2>Actividades</h2>;
 }
 
-export default Activities;
+export default Actividades;

@@ -2,9 +2,9 @@ import { Link } from 'react-router';
 import styles from './Menu.module.css';
 
 const menuOptions = [
-  { label: 'Lugares para cenar', path: '/restaurants' },
-  { label: 'Actividades', path: '/activities' },
-  { label: 'Hospedaje', path: '/lodging' },
+  { label: 'Lugares para cenar', path: '/restaurantes' },
+  { label: 'Actividades', path: '/actividades' },
+  { label: 'Hospedaje', path: '/hospedaje' },
 ];
 
 function Menu({ onSelect }) {

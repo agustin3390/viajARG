@@ -1,4 +1,4 @@
-.header {
+.Encabezado {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -19,7 +19,7 @@
   margin: 0;
   font-size: 1.25rem;
 }
-.header {
+.Encabezado {
   position: relative;  /* línea nueva */
   /* acá siguen tus estilos */
 }

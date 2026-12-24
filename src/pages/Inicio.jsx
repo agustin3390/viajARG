@@ -1,5 +1,5 @@
-function Home() {
+function Inicio() {
   return <h2>Inicio</h2>;
 }
 
-export default Home;
+export default Inicio;

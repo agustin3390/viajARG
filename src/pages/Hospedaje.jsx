@@ -1,5 +1,5 @@
-function Lodging() {
+function Hospedaje() {
   return <h2>Hospedaje</h2>;
 }
 
-export default Lodging;
+export default Hospedaje;

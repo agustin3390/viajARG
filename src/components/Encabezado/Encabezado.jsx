@@ -1,11 +1,11 @@
-import styles from './Header.module.css'
+import styles from './Encabezado.module.css'
 import { useState } from 'react';
 import Menu from '../Menu/Menu';
 
-function Header() {
+function Encabezado() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   return (
-    <header className={styles.header}>
+    <header className={styles.Encabezado}>
       <button className={styles.menuButton} onClick={() => setIsMenuOpen(!isMenuOpen)}
         aria-expanded={isMenuOpen}
         aria-label="Abrir o cerrar menú">
@@ -17,4 +17,4 @@ function Header() {
   )
 }
 
-export default Header
+export default Encabezado
