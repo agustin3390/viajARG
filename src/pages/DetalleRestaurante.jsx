@@ -1,17 +1,17 @@
 import { Link, useParams } from 'react-router'
-import restaurantes from '../features/restaurantes/restaurantes'
+import useApi from '../features/api/useApi'
 import useUbicacion from '../features/ubicacion/useUbicacion'
 import styles from './Restaurantes.module.css'
 
 function DetalleRestaurante() {
   const { id } = useParams()
+  const { datos: restaurante, error: errorApi, cargando: cargandoLugar } = useApi(`/api/lugares/${id}`)
   const { ubicacion, error, cargando, pedirUbicacion } = useUbicacion()
-  const restaurante = restaurantes.find((r) => r.id === Number(id))
 
-  if (!restaurante) {
+  if (cargandoLugar || errorApi) {
     return (
       <main className={styles.pagina}>
-        <p>No encontramos ese lugar.</p>
+        <p>{cargandoLugar ? 'Cargando…' : errorApi}</p>
         <Link to="/restaurantes">Volver a la lista</Link>
       </main>
     )
