@@ -15,6 +15,9 @@ function DetalleRestaurante() {
     )
   }
 
+  const destino = `${restaurante.direccion}, ${restaurante.barrio}, Buenos Aires, Argentina`
+  const urlMapa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`
+
   return (
     <main className={styles.pagina}>
       <Link to="/restaurantes">Volver a la lista</Link>
@@ -22,6 +25,9 @@ function DetalleRestaurante() {
       <p>{restaurante.tipo} en {restaurante.barrio}</p>
       <p>{restaurante.direccion}</p>
       <p>Precio: {restaurante.precio}</p>
+      <a className={styles.boton} href={urlMapa} target="_blank" rel="noreferrer">
+        Cómo llegar
+      </a>
     </main>
   )
 }
