@@ -1,5 +1,7 @@
+import ListaLugares from '../features/lugares/ListaLugares'
+
 function Hospedaje() {
-  return <h2>Hospedaje</h2>;
+  return <ListaLugares titulo="Hospedaje" categoria="hospedaje" base="/hospedaje" />
 }
 
-export default Hospedaje;
+export default Hospedaje

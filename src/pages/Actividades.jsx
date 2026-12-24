@@ -1,5 +1,7 @@
+import ListaLugares from '../features/lugares/ListaLugares'
+
 function Actividades() {
-  return <h2>Actividades</h2>;
+  return <ListaLugares titulo="Actividades" categoria="actividad" base="/actividades" />
 }
 
-export default Actividades;
+export default Actividades
