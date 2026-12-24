@@ -11,49 +11,64 @@ Es también un proyecto de aprendizaje de React.
 - Probar cada parte antes de seguir.
 
 ## Tecnologías
-- React + Vite (JavaScript)
-- React Router (paquete `react-router`)
-- CSS propio con CSS Modules
+- Front-end: React + Vite (JavaScript), React Router (`react-router`), CSS Modules
+- Back-end: Node.js, Express, mysql2, cors, dotenv
+- Base de datos: MySQL
 - Git y GitHub
 
-## Estructura del proyecto
+## Estructura
 ```text
+React
 src/
-├── components/
-│   ├── Encabezado/   Encabezado.jsx, Encabezado.module.css
-│   └── Menu/         Menu.jsx, Menu.module.css
-├── pages/            Inicio, Restaurantes, Actividades, Hospedaje (.jsx)
-├── App.jsx           rutas
-└── main.jsx          BrowserRouter
-```
-La carpeta `features/` (una por función) se crea cuando haga falta.
+├── components/   Encabezado/, Menu/
+├── features/
+│   ├── api/        useApi.js
+│   ├── lugares/    ListaLugares, TarjetaLugar, DetalleLugar, Lugares.module.css
+│   └── ubicacion/  useUbicacion.js
+├── pages/          Inicio, Restaurantes, Actividades, Hospedaje
+├── App.jsx         rutas
+└── main.jsx        BrowserRouter
 
-## Componentes desarrollados
-- Encabezado: barra superior con botón de menú (☰) y nombre de la app.
-  Abre y cierra el menú con `useState`.
-- Menu: menú desplegable con enlaces (`Link`); se cierra al elegir una opción.
+viajarg-api/
+├── server.js, db.js
+├── .env (no se sube), env.example, .gitignore
+└── viajarg.sql, lugares-ejemplo.sql
+```
+
+## Cómo ejecutar
+1. MySQL encendido.
+2. En `viajarg-api`: `node server.js` (puerto 3001).
+3. En el proyecto de React: `npm run dev` (puerto 5173).
 
 ## Rutas
-- `/` → Inicio
-- `/restaurantes` → Restaurantes
-- `/actividades` → Actividades
-- `/hospedaje` → Hospedaje
+- `/`, `/restaurantes`, `/actividades`, `/hospedaje`
+- `/restaurantes/:id`, `/actividades/:id`, `/hospedaje/:id`
+
+## API
+- `GET /api/lugares?categoria=restaurante|actividad|hospedaje`
+- `GET /api/lugares/:id`
+
+## Base de datos
+Base `viajarg`, tabla `lugares`: id, categoria, nombre, barrio, tipo, precio,
+direccion, latitud, longitud.
 
 ## Decisiones técnicas
-- CSS propio con CSS Modules, en lugar de Bootstrap, para aprender diseño.
-- Colores como variables CSS en `index.css`.
-- Nombres de archivos y textos en español.
-- Commits con prefijos: `chore`, `feat`, `fix`, `style`, `docs`.
-- El estado del menú vive en Encabezado; Menu recibe `onSelect` por props.
-- Colectivos: al principio, enlace a Google Maps (la API de la Ciudad requiere backend).
+- CSS propio con CSS Modules, para aprender diseño.
+- Una sola tabla y componentes compartidos para las tres categorías.
+- `useApi` maneja carga y errores; `useUbicacion` maneja la geolocalización.
+- "Cómo llegar" abre Google Maps, sin API key.
+- Nombres y textos en español. Commits: `chore`, `feat`, `fix`, `style`, `docs`.
 
-## Funcionalidades pendientes
-- Lista de lugares para cenar (primero con datos de ejemplo).
-- Ubicación del usuario.
-- Detalle de cada lugar con "Cómo llegar".
-- Contenido de Actividades y Hospedaje.
+## Hecho
+- Navegación con menú.
+- Lista y detalle de restaurantes.
+- Botón "Cómo llegar" y ubicación del usuario.
+- API y base de datos conectadas.
+- Código y rutas de Actividades y Hospedaje.
+
+## Pendiente
+- Probar Actividades y Hospedaje, y borrar los archivos viejos de restaurantes.
+- Colectivos (enlace a Google Maps en transporte público).
+- Cargar datos reales y coordenadas.
+- Diseño en el celular, README y publicación.
 - Más adelante: mapa propio, favoritos, vuelos y otras ciudades.
-
-## Último punto de trabajo
-Navegación funcionando y archivos renombrados a español.
-Próximo paso: lista de lugares para cenar.
