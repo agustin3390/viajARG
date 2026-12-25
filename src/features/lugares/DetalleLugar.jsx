@@ -30,7 +30,7 @@ function DetalleLugar({ base }) {
       <h1>{lugar.nombre}</h1>
       <p>{lugar.tipo} en {lugar.barrio}</p>
       <p>{lugar.direccion}</p>
-      <p>Precio: {lugar.precio}</p>
+      {lugar.precio && <p>Precio: {lugar.precio}</p>}
       <p>
         <button type="button" onClick={pedirUbicacion} disabled={cargando}>
           {cargando ? 'Buscando…' : 'Usar mi ubicación'}
