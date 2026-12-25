@@ -22,6 +22,7 @@ function DetalleLugar({ base }) {
   if (ubicacion) {
     urlMapa += `&origin=${ubicacion.latitud},${ubicacion.longitud}`
   }
+  const urlColectivo = `${urlMapa}&travelmode=transit`
 
   return (
     <main className={styles.pagina}>
@@ -37,9 +38,14 @@ function DetalleLugar({ base }) {
       </p>
       {ubicacion && <p>Ubicación lista. El recorrido va a salir desde donde estás.</p>}
       {error && <p role="alert">{error}</p>}
-      <a className={styles.boton} href={urlMapa} target="_blank" rel="noreferrer">
-        Cómo llegar
-      </a>
+      <div className={styles.acciones}>
+        <a className={styles.boton} href={urlMapa} target="_blank" rel="noreferrer">
+          Cómo llegar
+        </a>
+        <a className={styles.boton} href={urlColectivo} target="_blank" rel="noreferrer">
+          Ir en colectivo
+        </a>
+      </div>
     </main>
   )
 }

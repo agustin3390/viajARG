@@ -72,3 +72,9 @@ direccion, latitud, longitud.
 - Cargar datos reales y coordenadas.
 - Diseño en el celular, README y publicación.
 - Más adelante: mapa propio, favoritos, vuelos y otras ciudades.
+
+## Pendiente antes de publicar
+
+- [ ] Seguridad de MySQL: en `viajarg-api/db.js` se usa `allowPublicKeyRetrieval: true`
+  solo para desarrollo local. Al publicar, quitarlo y conectar con `ssl`.
+- [ ] Crear `lugares-ejemplo.sql` con los datos de ejemplo.
