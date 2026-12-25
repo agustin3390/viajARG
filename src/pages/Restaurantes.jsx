@@ -1,7 +1,7 @@
-import ListaLugares from '../features/lugares/ListaLugares'
+import ListaCercanos from '../features/lugares/ListaCercanos'
 
 function Restaurantes() {
-  return <ListaLugares titulo="Lugares para cenar" categoria="restaurante" base="/restaurantes" />
+  return <ListaCercanos titulo="Restaurantes" categoria="restaurante" />
 }
 
 export default Restaurantes

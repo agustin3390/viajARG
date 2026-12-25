@@ -41,3 +41,23 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+.lineas {
+  list-style: none;
+  padding: 0;
+}
+
+.lineas li {
+  padding: 0.5rem 0;
+}
+
+.linea {
+  display: inline-block;
+  min-width: 3rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}

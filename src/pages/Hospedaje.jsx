@@ -1,7 +1,7 @@
-import ListaLugares from '../features/lugares/ListaLugares'
+import ListaCercanos from '../features/lugares/ListaCercanos'
 
 function Hospedaje() {
-  return <ListaLugares titulo="Hospedaje" categoria="hospedaje" base="/hospedaje" />
+  return <ListaCercanos titulo="Hospedaje" categoria="hospedaje" />
 }
 
 export default Hospedaje

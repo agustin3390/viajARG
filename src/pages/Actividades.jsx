@@ -1,7 +1,7 @@
-import ListaLugares from '../features/lugares/ListaLugares'
+import ListaCercanos from '../features/lugares/ListaCercanos'
 
 function Actividades() {
-  return <ListaLugares titulo="Actividades" categoria="actividad" base="/actividades" />
+  return <ListaCercanos titulo="Actividades" categoria="actividad" />
 }
 
 export default Actividades
