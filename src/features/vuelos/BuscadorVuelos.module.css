@@ -59,3 +59,25 @@
   text-align: center;
   text-decoration: none;
 }
+
+.sugerencias {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.sugerencias button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-bottom: 1px solid var(--color-borde);
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
