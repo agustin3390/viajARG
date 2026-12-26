@@ -13,6 +13,15 @@ const ciudades = {
 }
 const tipos = { idaVuelta: 'Ida/Vuelta', ida: 'Ida', multi: 'Multidestino' }
 
+function revisarFecha(fecha, hoy, max, anterior, mensajeOrden) {
+    if (!fecha) return ''
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return 'El año tiene que tener 4 números.'
+    if (fecha < hoy) return 'La fecha no puede ser anterior a hoy.'
+    if (fecha > max) return 'Solo se puede buscar hasta un año en adelante.'
+    if (anterior && fecha < anterior) return mensajeOrden
+    return ''
+}
+
 function Ciudad({ etiqueta, valor, onChange }) {
     return (
         <label className={styles.campo}>
@@ -26,12 +35,44 @@ function Ciudad({ etiqueta, valor, onChange }) {
     )
 }
 
-function Fecha({ etiqueta, valor, min, onChange }) {
+function Fecha({ etiqueta, valor, min, max, error, onChange }) {
+    const [invalida, setInvalida] = useState(false)
+    const [editando, setEditando] = useState(false)
+
+    const anioIncompleto = editando && valor < '1000'
+    let mensaje = anioIncompleto ? '' : error
+    if (invalida) mensaje = 'La fecha está incompleta o no existe.'
+
+    const abrirAlmanaque = (e) => {
+        try {
+            e.currentTarget.showPicker?.()
+        } catch {
+            // si el navegador no lo permite, se puede escribir igual
+        }
+    }
+
     return (
-        <label className={styles.campo}>
-            <span>{etiqueta}</span>
-            <input type="date" value={valor} min={min} onChange={(e) => onChange(e.target.value)} />
-        </label>
+        <div>
+            <label className={styles.campo}>
+                <span>{etiqueta}</span>
+                <input type="date" value={valor} min={min} max={max}
+                    onClick={abrirAlmanaque}
+                    onFocus={() => setEditando(true)}
+                    onChange={(e) => {
+                        if (e.target.value) setInvalida(false)
+                        onChange(e.target.value)
+                    }}
+                    onBlur={(e) => {
+                        setEditando(false)
+                        setInvalida(e.target.validity.badInput)
+                    }} />
+            </label>
+            {mensaje && (
+                <p role="alert" style={{ color: '#f6b40e', margin: '0.35rem 1rem 0' }}>
+                    {mensaje}
+                </p>
+            )}
+        </div>
     )
 }
 
@@ -46,13 +87,36 @@ function BuscadorVuelos() {
     const [clase, setClase] = useState('economica')
 
     const cambiar = (i, datos) => setTramos(tramos.map((t, n) => (n === i ? { ...t, ...datos } : t)))
-    const visibles = tipo === 'multi' ? tramos : tramos.slice(0, 1)
-    const repetida = visibles.some((t) => t.desde === t.hasta)
-    const faltaFecha = visibles.some((t) => !t.fecha) || (tipo === 'idaVuelta' && !vuelta)
+    const agregar = () => {
+        const desde = tramos.at(-1).hasta
+        setTramos([...tramos, { desde, hasta: desde === 'ROS' ? 'BUE' : 'ROS', fecha: '' }])
+    }
+    const quitar = (i) => setTramos(tramos.filter((_, n) => n !== i))
 
+    const visibles = tipo === 'multi' ? tramos : tramos.slice(0, 1)
     const segmentos = visibles.map((t) => ({ ...t }))
     if (tipo === 'idaVuelta') {
         segmentos.push({ desde: tramos[0].hasta, hasta: tramos[0].desde, fecha: vuelta })
+    }
+
+    const ahora = new Date()
+    const hoy = ahora.toLocaleDateString('en-CA') // AAAA-MM-DD en hora local
+    ahora.setFullYear(ahora.getFullYear() + 1)
+    const max = ahora.toLocaleDateString('en-CA')
+
+    const mensajeOrden = tipo === 'idaVuelta'
+        ? 'La vuelta no puede ser anterior a la ida.'
+        : 'No puede ser anterior al tramo previo.'
+    const errores = segmentos.map((t, i) =>
+        revisarFecha(t.fecha, hoy, max, segmentos[i - 1]?.fecha, mensajeOrden))
+
+    let aviso = ''
+    if (visibles.some((t) => t.desde === t.hasta)) {
+        aviso = 'Elegí ciudades distintas en cada tramo.'
+    } else if (segmentos.some((t) => !t.fecha)) {
+        aviso = 'Completá las fechas para buscar.'
+    } else if (errores.some(Boolean)) {
+        aviso = 'Revisá las fechas marcadas.'
     }
 
     const destino = tramos[0].hasta
@@ -71,11 +135,18 @@ function BuscadorVuelos() {
         ? 'https://www.aerolineas.com.ar/'
         : `https://www.aerolineas.com.ar/flex-dates-calendar?adt=${pasajeros}&inf=0&chd=0&flexDates=true&cabinClass=${cabina}&flightType=${tipoVuelo}&${tramosUrl}`
 
-    const sitios = [
-        ['Turismocity', turismocity],
-        ['Aerolíneas Argentinas', aerolineas],
-        ['JetSMART', 'https://jetsmart.com/ar/es/'],
+    const tramosKayak = tipo === 'multi'
+        ? segmentos.map((t) => `${t.desde}-${t.hasta}/${t.fecha}`).join('/')
+        : `${tramos[0].desde}-${destino}/${segmentos.map((t) => t.fecha).join('/')}`
+    const claseKayak = clase === 'ejecutiva' ? '/business' : ''
+    const kayak = `https://www.kayak.com.ar/flights/${tramosKayak}${claseKayak}/${pasajeros}adults`
+
+        const sitios = [
+        ['Buscar en Turismocity', turismocity],
+        [tipo === 'multi' ? 'Abrir Aerolíneas Argentinas' : 'Buscar en Aerolíneas Argentinas', aerolineas],
+        ['Buscar en KAYAK', kayak],
     ]
+
     return (
         <section>
             <h2>Avión</h2>
@@ -97,16 +168,22 @@ function BuscadorVuelos() {
                             ⇅ Invertir
                         </button>
                         <Ciudad etiqueta="Hasta" valor={t.hasta} onChange={(v) => cambiar(i, { hasta: v })} />
-                        <Fecha etiqueta="Fecha de ida" valor={t.fecha} onChange={(v) => cambiar(i, { fecha: v })} />
+                        <Fecha etiqueta="Fecha de ida" valor={t.fecha} min={visibles[i - 1]?.fecha || hoy}
+                            max={max} error={errores[i]} onChange={(v) => cambiar(i, { fecha: v })} />
+                        {tipo === 'multi' && tramos.length > 2 && (
+                            <button type="button" className={styles.secundario} onClick={() => quitar(i)}>
+                                Quitar tramo
+                            </button>
+                        )}
                     </div>
                 ))}
 
                 {tipo === 'idaVuelta' && (
-                    <Fecha etiqueta="Fecha de vuelta" valor={vuelta} min={tramos[0].fecha} onChange={setVuelta} />
+                    <Fecha etiqueta="Fecha de vuelta" valor={vuelta} min={tramos[0].fecha || hoy}
+                        max={max} error={errores[1]} onChange={setVuelta} />
                 )}
                 {tipo === 'multi' && tramos.length < 6 && (
-                    <button type="button" className={styles.secundario}
-                        onClick={() => setTramos([...tramos, { desde: tramos.at(-1).hasta, hasta: 'ROS', fecha: '' }])}>
+                    <button type="button" className={styles.secundario} onClick={agregar}>
                         + Agregar tramo
                     </button>
                 )}
@@ -125,14 +202,12 @@ function BuscadorVuelos() {
                     </select>
                 </label>
 
-                {repetida || faltaFecha ? (
-                    <p role="alert">
-                        {repetida ? 'Elegí ciudades distintas en cada tramo.' : 'Completá las fechas para buscar.'}
-                    </p>
+                {aviso ? (
+                    <p role="alert">{aviso}</p>
                 ) : (
-                    sitios.map(([nombre, url]) => (
-                        <a key={nombre} className={styles.buscar} href={url} target="_blank" rel="noreferrer">
-                            Buscar en {nombre}
+                    sitios.map(([texto, url]) => (
+                        <a key={texto} className={styles.buscar} href={url} target="_blank" rel="noreferrer">
+                            {texto}
                         </a>
                     ))
                 )}

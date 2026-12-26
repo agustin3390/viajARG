@@ -1,0 +1,46 @@
+.inicio {
+  padding: 1rem;
+}
+
+.titulo {
+  margin: 0;
+  color: #14467a;
+}
+
+.bajada {
+  margin: 0.25rem 0 1.25rem;
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grilla li {
+  display: flex;
+}
+
+.tarjeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border-bottom: 4px solid #f6b40e;
+  background: #14467a;
+  color: #fff;
+  text-decoration: none;
+}
+
+.icono {
+  font-size: 2rem;
+}
+
+.texto {
+  font-size: 0.85rem;
+}

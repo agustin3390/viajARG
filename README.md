@@ -1,16 +1,35 @@
-# React + Vite
+# ViajARG
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+App web para celular que ayuda a encontrar comida, actividades, hospedaje y transporte donde estés viajando.
 
-Currently, two official plugins are available:
+## Funciones
+- Lugares cercanos por rubro, con "Cómo llegar", "Ver reseñas" y "Ver colectivos".
+- Búsqueda de hospedaje en Booking.
+- Líneas de colectivo cercanas y recorridos directos con autocompletado.
+- Búsqueda de vuelos en Turismocity, Aerolíneas Argentinas y JetSMART.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tecnologías
+- **Front:** React, Vite, React Router, CSS Modules.
+- **API:** Node.js, Express.
+- **Datos:** OpenStreetMap (Overpass) y Photon.
 
-## React Compiler
+## Cómo ejecutarlo
+Necesita la API [viajARG-API](URL_DEL_REPOSITORIO) corriendo en el puerto 3001.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+# En viajARG-API
+npm install
+node server.js
 
-## Expanding the ESLint configuration
+# En viajARG
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Capturas
+![Inicio](capturas/inicio.png)
+![Restaurantes](capturas/restaurantes.png)
+![Transporte](capturas/transporte.png)
+
+## Pendiente
+Publicación con HTTPS, mapa propio, favoritos y combinaciones de colectivos.
