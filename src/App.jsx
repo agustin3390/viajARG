@@ -5,6 +5,7 @@ import Restaurantes from './pages/Restaurantes';
 import Actividades from './pages/Actividades';
 import Hospedaje from './pages/Hospedaje';
 import DetalleLugar from './features/lugares/DetalleLugar'
+import Transporte from './pages/Transporte'
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/restaurantes/:id" element={<DetalleLugar base="/restaurantes" />} />
         <Route path="/actividades/:id" element={<DetalleLugar base="/actividades" />} />
         <Route path="/hospedaje/:id" element={<DetalleLugar base="/hospedaje" />} />
+        <Route path="/transporte" element={<Transporte />} />
       </Routes>
     </>
   );

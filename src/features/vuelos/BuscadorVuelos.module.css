@@ -1,0 +1,61 @@
+.panel, .tramo {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.panel {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.tramo p { margin: 0; }
+
+.pestanas {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pestanas button, .secundario {
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestanas button[aria-pressed='true'] {
+  border-bottom: 3px solid var(--color-acento);
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  border-radius: 2rem;
+  background: var(--color-surface);
+  color: var(--color-texto);
+}
+
+.campo select, .campo input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.buscar {
+  padding: 0.8rem;
+  border-radius: 2rem;
+  background: var(--color-acento);
+  color: var(--color-texto);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}

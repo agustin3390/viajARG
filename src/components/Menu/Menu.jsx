@@ -5,6 +5,7 @@ const menuOptions = [
   { label: 'Lugares para cenar', path: '/restaurantes' },
   { label: 'Actividades', path: '/actividades' },
   { label: 'Hospedaje', path: '/hospedaje' },
+  { label: 'Transporte', path: '/transporte' },
 ];
 
 function Menu({ onSelect }) {
