@@ -5,11 +5,13 @@ import Restaurantes from './pages/Restaurantes';
 import Actividades from './pages/Actividades';
 import Hospedaje from './pages/Hospedaje';
 import Transporte from './pages/Transporte';
+import EstadoApi from './components/EstadoApi/EstadoApi';
 
 function App() {
   return (
     <>
       <Encabezado />
+      <EstadoApi />
       <Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/restaurantes" element={<Restaurantes />} />
