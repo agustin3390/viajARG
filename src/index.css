@@ -1,19 +1,27 @@
-:root {
-  --color-primary: #1e88e5;
-  --color-text: #1f2933;
-  --color-background: #f5f7fa;
-  --color-surface: #ffffff;
-}
+@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap');
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+:root {
+  --color-primary: #14467a;
+  --color-surface: #ffffff;
+  --color-acento: #f6b40e;
+  --color-texto: #17212b;
+  --color-suave: #52616f;
+  --color-borde: #d5e3ef;
+  --color-fondo: #f4f8fb;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: var(--color-text);
-  background-color: var(--color-background);
+  font-family: 'Overpass', system-ui, sans-serif;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
 }

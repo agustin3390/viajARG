@@ -37,7 +37,7 @@ function ListaCercanos({ titulo, categoria }) {
   return (
     <main className={styles.pagina}>
       <h1>{titulo}</h1>
-      <button type="button" onClick={pedirUbicacion} disabled={cargando}>
+      <button type="button" className={styles.principal} onClick={pedirUbicacion} disabled={cargando}>
         {cargando ? 'Buscando…' : 'Buscar cerca de mí'}
       </button>
       {error && <p role="alert">{error}</p>}

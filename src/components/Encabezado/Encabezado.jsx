@@ -1,18 +1,19 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import Menu from '../Menu/Menu'
 import styles from './Encabezado.module.css'
-import { useState } from 'react';
-import Menu from '../Menu/Menu';
 
 function Encabezado() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [abierto, setAbierto] = useState(false)
+
   return (
-    <header className={styles.Encabezado}>
-      <button className={styles.menuButton} onClick={() => setIsMenuOpen(!isMenuOpen)}
-        aria-expanded={isMenuOpen}
-        aria-label="Abrir o cerrar menú">
+    <header className={styles.encabezado}>
+      <button type="button" className={styles.botonMenu} onClick={() => setAbierto(!abierto)}
+        aria-expanded={abierto} aria-label="Abrir o cerrar menú">
         ☰
       </button>
-      <h1 className={styles.title}>ViajARG</h1>
-      {isMenuOpen && <Menu />}
+      <Link to="/" className={styles.titulo} onClick={() => setAbierto(false)}>ViajARG</Link>
+      {abierto && <Menu onSelect={() => setAbierto(false)} />}
     </header>
   )
 }

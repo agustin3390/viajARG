@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { NavLink } from 'react-router';
 import styles from './Menu.module.css';
 
 const menuOptions = [
@@ -13,9 +13,9 @@ function Menu({ onSelect }) {
       <ul className={styles.list}>
         {menuOptions.map((option) => (
           <li key={option.path} className={styles.item}>
-            <Link to={option.path} onClick={onSelect}>
+            <NavLink to={option.path} onClick={onSelect}>
               {option.label}
-            </Link>
+            </NavLink>
           </li>
         ))}
       </ul>

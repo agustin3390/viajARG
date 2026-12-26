@@ -1,13 +1,19 @@
-.Encabezado {
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background-color: var(--color-primary);
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-primary);
+  border-bottom: 4px solid var(--color-acento);
   color: var(--color-surface);
 }
 
-.menuButton {
+.botonMenu {
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: none;
   color: inherit;
@@ -15,11 +21,9 @@
   cursor: pointer;
 }
 
-.title {
-  margin: 0;
-  font-size: 1.25rem;
-}
-.Encabezado {
-  position: relative;  /* línea nueva */
-  /* acá siguen tus estilos */
+.titulo {
+  color: inherit;
+  font-size: 1.35rem;
+  font-weight: 800;
+  text-decoration: none;
 }
