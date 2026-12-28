@@ -42,9 +42,21 @@ function Resultados({ categoria, rubro, ubicacion }) {
   })
 }
 
-function ListaCercanos({ titulo, categoria }) {
+function Lista({ titulo, categoria }) {
   const [rubro, setRubro] = useState('todos')
+  const [buscar, setBuscar] = useState(false)
   const { ubicacion, error, cargando, pedirUbicacion } = useUbicacion()
+
+  function elegirRubro(valor) {
+    if (valor === rubro) return
+    setRubro(valor)
+    setBuscar(false)
+  }
+
+  function buscarCerca() {
+    setBuscar(true)
+    pedirUbicacion()
+  }
 
   return (
     <main className={styles.pagina}>
@@ -52,19 +64,26 @@ function ListaCercanos({ titulo, categoria }) {
       <div className={styles.rubros}>
         {Object.entries(rubros[categoria]).map(([valor, texto]) => (
           <button key={valor} type="button" className={styles.rubro}
-            aria-pressed={rubro === valor} onClick={() => setRubro(valor)}>
+            aria-pressed={rubro === valor} onClick={() => elegirRubro(valor)}>
             {texto}
           </button>
         ))}
       </div>
-      <button type="button" className={styles.principal} onClick={pedirUbicacion} disabled={cargando}>
+      <button type="button" className={styles.principal} onClick={buscarCerca} disabled={cargando}>
         {cargando ? 'Buscando…' : 'Buscar cerca de mí'}
       </button>
       {error && <p role="alert">{error}</p>}
-      {ubicacion && <Resultados key={rubro} categoria={categoria} rubro={rubro} ubicacion={ubicacion} />}
+      {buscar && !cargando && !error && ubicacion && (
+        <Resultados categoria={categoria} rubro={rubro} ubicacion={ubicacion} />
+      )}
       <p className={styles.detalle}>Datos © colaboradores de OpenStreetMap</p>
     </main>
   )
+}
+
+// La key reinicia la pantalla al cambiar de sección
+function ListaCercanos(props) {
+  return <Lista key={props.categoria} {...props} />
 }
 
 export default ListaCercanos
