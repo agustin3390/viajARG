@@ -4,6 +4,7 @@ import useUbicacion from '../ubicacion/useUbicacion'
 import Colectivos from './Colectivos'
 import PuntoBusqueda from './PuntoBusqueda'
 import styles from './Lugares.module.css'
+import MapaPunto from './MapaPunto'
 
 const rubros = {
   restaurante: { todos: 'Todos', cena: 'Cena', cafeteria: 'Cafetería', heladeria: 'Heladería', pizzeria: 'Pizzería', bar: 'Bar' },
@@ -14,19 +15,21 @@ const rubros = {
 // Se recuerda el punto elegido al cambiar de sección
 let puntoGuardado = null
 
-function Resultados({ categoria, rubro, radio, ubicacion }) {
+function Resultados({ categoria, rubro, radio, ubicacion, onElegir }) {
   const [visibles, setVisibles] = useState(20)
   const { datos, error, cargando } = useApi(
     `/api/cercanos?categoria=${categoria}&rubro=${rubro}&radio=${radio}&lat=${ubicacion.latitud}&lon=${ubicacion.longitud}`
   )
 
-  if (error) return <p role="alert">{error}</p>
-  if (cargando || !datos) return <p>Buscando lugares…</p>
-  if (datos.length === 0) return <p>No encontramos lugares. Probá con otro rubro o un radio más grande.</p>
+    const lista = datos ?? []
 
   return (
     <>
-      {datos.slice(0, visibles).map((lugar) => {
+      <MapaPunto punto={ubicacion} radio={radio} lugares={lista.slice(0, visibles)} onElegir={onElegir} />
+      {error && <p role="alert">{error}</p>}
+      {!error && (cargando || !datos) && <p>Buscando lugares…</p>}
+      {datos?.length === 0 && <p>No encontramos lugares. Probá con otro rubro o un radio más grande.</p>}
+      {lista.slice(0, visibles).map((lugar) => {
         const ruta = `https://www.google.com/maps/dir/?api=1&destination=${lugar.latitud},${lugar.longitud}`
         const busqueda = `${lugar.nombre} ${lugar.direccion || `${lugar.latitud},${lugar.longitud}`}`
         const resenas = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(busqueda)}`
@@ -50,7 +53,7 @@ function Resultados({ categoria, rubro, radio, ubicacion }) {
           </article>
         )
       })}
-      {visibles < datos.length && (
+      {visibles < lista.length && (
         <p>
           <button type="button" className={styles.principal} onClick={() => setVisibles(visibles + 20)}>
             Ver más
@@ -128,9 +131,11 @@ function Lista({ titulo, categoria }) {
         </button>
       </p>
       {!punto && error && <p role="alert">{error}</p>}
-      {buscar && origen && (
+            {buscar && origen ? (
         <Resultados key={`${rubro}-${radio}-${origen.latitud}-${origen.longitud}`}
-          categoria={categoria} rubro={rubro} radio={radio} ubicacion={origen} />
+          categoria={categoria} rubro={rubro} radio={radio} ubicacion={origen} onElegir={elegirPunto} />
+      ) : (
+        <MapaPunto punto={punto ?? ubicacion} radio={radio} onElegir={elegirPunto} />
       )}
       <p className={styles.detalle}>Datos © colaboradores de OpenStreetMap</p>
     </main>
