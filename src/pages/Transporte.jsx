@@ -30,7 +30,19 @@ function Lineas({ modo, ubicacion }) {
 
 function Transporte() {
     const [modo, setModo] = useState('colectivo')
+    const [buscar, setBuscar] = useState(false)
     const { ubicacion, error, cargando, pedirUbicacion } = useUbicacion()
+
+    function elegirModo(valor) {
+        if (valor === modo) return
+        setModo(valor)
+        setBuscar(false)
+    }
+
+    function buscarLineas() {
+        setBuscar(true)
+        pedirUbicacion()
+    }
 
     return (
         <main className={styles.pagina}>
@@ -38,16 +50,18 @@ function Transporte() {
             <div className={styles.rubros}>
                 {Object.entries(modos).map(([valor, texto]) => (
                     <button key={valor} type="button" className={styles.rubro}
-                        aria-pressed={modo === valor} onClick={() => setModo(valor)}>
+                        aria-pressed={modo === valor} onClick={() => elegirModo(valor)}>
                         {texto}
                     </button>
                 ))}
             </div>
-            <button type="button" className={styles.principal} onClick={pedirUbicacion} disabled={cargando}>
+            <button type="button" className={styles.principal} onClick={buscarLineas} disabled={cargando}>
                 {cargando ? 'Buscando…' : 'Ver líneas cerca de mí'}
             </button>
             {error && <p role="alert">{error}</p>}
-            {ubicacion && <Lineas key={modo} modo={modo} ubicacion={ubicacion} />}
+            {buscar && !cargando && !error && ubicacion && (
+                <Lineas modo={modo} ubicacion={ubicacion} />
+            )}
             <Viaje modo={modo} />
             <BuscadorVuelos />
             <p className={styles.detalle}>Datos de líneas © colaboradores de OpenStreetMap</p>
