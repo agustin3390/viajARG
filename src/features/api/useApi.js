@@ -1,30 +1,47 @@
 import { useEffect, useState } from 'react'
+import cercanos from './consultas/cercanos.js'
+import colectivos from './consultas/colectivos.js'
+import transporte from './consultas/transporte.js'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+const rutas = {
+  '/api/cercanos': cercanos,
+  '/api/colectivos': colectivos,
+  '/api/transporte': transporte,
+}
+
+// Imita el pedido y la respuesta de Express para reutilizar las mismas funciones
+function consultar(ruta) {
+  const { pathname, searchParams } = new URL(ruta, window.location.origin)
+
+  return new Promise((resolve, reject) => {
+    let estado = 200
+    const res = {
+      status(codigo) {
+        estado = codigo
+        return this
+      },
+      json(datos) {
+        if (estado < 400) resolve(datos)
+        else reject(new Error(datos.error))
+      },
+    }
+    rutas[pathname]({ query: Object.fromEntries(searchParams) }, res).catch(reject)
+  })
+}
 
 function useApi(ruta) {
   const [resultado, setResultado] = useState({ ruta: null, datos: null, error: '' })
 
   useEffect(() => {
-    const control = new AbortController()
+    let vigente = true
 
-    fetch(`${API_URL}${ruta}`, { signal: control.signal })
-      .then((respuesta) => {
-        if (!respuesta.ok) {
-          throw new Error(
-            respuesta.status === 404 ? 'No encontramos ese lugar.' : 'El servidor tuvo un problema.'
-          )
-        }
-        return respuesta.json()
-      })
-      .then((datos) => setResultado({ ruta, datos, error: '' }))
-      .catch((fallo) => {
-        if (fallo.name === 'AbortError') return
-        const error = fallo instanceof TypeError ? 'No pudimos conectar con la API.' : fallo.message
-        setResultado({ ruta, datos: null, error })
-      })
+    consultar(ruta)
+      .then((datos) => vigente && setResultado({ ruta, datos, error: '' }))
+      .catch((fallo) => vigente && setResultado({ ruta, datos: null, error: fallo.message }))
 
-    return () => control.abort()
+    return () => {
+      vigente = false
+    }
   }, [ruta])
 
   const cargando = resultado.ruta !== ruta

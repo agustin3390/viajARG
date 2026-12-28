@@ -4,9 +4,11 @@ import useUbicacion from '../ubicacion/useUbicacion'
 import panel from '../vuelos/BuscadorVuelos.module.css'
 import styles from '../lugares/Lugares.module.css'
 import CampoDireccion from './CampoDireccion'
+import MapaRecorrido from './MapaRecorrido'
 
 function Resultado({ url }) {
   const { datos, error, cargando } = useApi(url)
+  const [abierta, setAbierta] = useState(null)
 
   if (error) return <p role="alert">{error}</p>
   if (cargando || !datos) return <p>Buscando recorridos…</p>
@@ -18,11 +20,20 @@ function Resultado({ url }) {
   return (
     <ul className={styles.lineas}>
       {ordenadas.map((l) => (
-        <li key={l.linea}>
+        <li key={l.linea} style={{ flexWrap: 'wrap' }}>
           <span className={styles.linea}>{l.linea}</span>
           {l.caminarSubida === null
             ? ' Pasa cerca (sin datos de paradas)'
             : ` Parada a ${l.caminarSubida} m. Bajás a ${l.caminarBajada} m del destino.`}
+          {l.recorrido?.length > 0 && (
+            <div style={{ width: '100%' }}>
+              <button type="button" className={styles.boton}
+                onClick={() => setAbierta(abierta === l.linea ? null : l.linea)}>
+                {abierta === l.linea ? 'Ocultar recorrido' : 'Ver recorrido'}
+              </button>
+              {abierta === l.linea && <MapaRecorrido linea={l} />}
+            </div>
+          )}
         </li>
       ))}
     </ul>
