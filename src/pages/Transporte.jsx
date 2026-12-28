@@ -4,6 +4,7 @@ import useUbicacion from '../features/ubicacion/useUbicacion'
 import styles from '../features/lugares/Lugares.module.css'
 import BuscadorVuelos from '../features/vuelos/BuscadorVuelos'
 import Viaje from '../features/transporte/Viaje'
+import PasajesMicro from '../features/transporte/PasajesMicro'
 
 const modos = { colectivo: 'Colectivo', metro: 'Metro', tren: 'Tren' }
 
@@ -63,6 +64,7 @@ function Transporte() {
                 <Lineas modo={modo} ubicacion={ubicacion} />
             )}
             <Viaje modo={modo} />
+            <PasajesMicro />
             <BuscadorVuelos />
             <p className={styles.detalle}>Datos de líneas © colaboradores de OpenStreetMap</p>
         </main>

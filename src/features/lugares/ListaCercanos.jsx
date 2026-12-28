@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import useApi from '../api/useApi'
 import useUbicacion from '../ubicacion/useUbicacion'
-import Colectivos from './Colectivos'
+import FichaLugar from './FichaLugar'
+import Foto from './Foto'
 import PuntoBusqueda from './PuntoBusqueda'
 import styles from './Lugares.module.css'
 import MapaPunto from './MapaPunto'
@@ -17,11 +18,11 @@ let puntoGuardado = null
 
 function Resultados({ categoria, rubro, radio, ubicacion, onElegir }) {
   const [visibles, setVisibles] = useState(20)
+  const [elegido, setElegido] = useState(null)
   const { datos, error, cargando } = useApi(
     `/api/cercanos?categoria=${categoria}&rubro=${rubro}&radio=${radio}&lat=${ubicacion.latitud}&lon=${ubicacion.longitud}`
   )
-
-    const lista = datos ?? []
+  const lista = datos ?? []
 
   return (
     <>
@@ -29,36 +30,32 @@ function Resultados({ categoria, rubro, radio, ubicacion, onElegir }) {
       {error && <p role="alert">{error}</p>}
       {!error && (cargando || !datos) && <p>Buscando lugares…</p>}
       {datos?.length === 0 && <p>No encontramos lugares. Probá con otro rubro o un radio más grande.</p>}
+
       {lista.slice(0, visibles).map((lugar) => {
-        const ruta = `https://www.google.com/maps/dir/?api=1&destination=${lugar.latitud},${lugar.longitud}`
-        const busqueda = `${lugar.nombre} ${lugar.direccion || `${lugar.latitud},${lugar.longitud}`}`
-        const resenas = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(busqueda)}`
-        const booking = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(lugar.nombre)}`
         const distancia = lugar.distancia < 1000
           ? `${lugar.distancia} m`
           : `${(lugar.distancia / 1000).toFixed(1)} km`
 
         return (
-          <article key={lugar.id} className={styles.tarjeta}>
-            <h2 className={styles.nombre}>{lugar.nombre}</h2>
-            <p className={styles.detalle}>{[lugar.direccion, distancia].filter(Boolean).join(' · ')}</p>
-            <p className={styles.acciones}>
-              <a className={styles.boton} href={ruta} target="_blank" rel="noreferrer">Cómo llegar</a>
-              <a className={styles.boton} href={resenas} target="_blank" rel="noreferrer">Ver reseñas</a>
-              {categoria === 'hospedaje' && (
-                <a className={styles.boton} href={booking} target="_blank" rel="noreferrer">Buscar en Booking</a>
-              )}
-            </p>
-            <Colectivos origen={ubicacion} destino={lugar} />
-          </article>
+          <button key={lugar.id} type="button" className={styles.tarjetaFoto} onClick={() => setElegido(lugar)}>
+            <Foto lugar={lugar} />
+            <span>
+              <strong className={styles.nombre}>{lugar.nombre}</strong>
+              <span className={styles.detalle}>{[lugar.direccion, distancia].filter(Boolean).join(' · ')}</span>
+            </span>
+          </button>
         )
       })}
+
       {visibles < lista.length && (
         <p>
           <button type="button" className={styles.principal} onClick={() => setVisibles(visibles + 20)}>
             Ver más
           </button>
         </p>
+      )}
+      {elegido && (
+        <FichaLugar lugar={elegido} categoria={categoria} origen={ubicacion} onCerrar={() => setElegido(null)} />
       )}
     </>
   )

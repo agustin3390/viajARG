@@ -26,11 +26,31 @@ const rubros = {
   },
 }
 
-const puntos = (t) =>
-  (t.wikidata || t.wikipedia ? 3 : 0) +
-  (t.website || t['contact:website'] ? 1 : 0) +
-  (t.phone || t['contact:phone'] ? 1 : 0) +
-  (t.opening_hours ? 1 : 0)
+const UN_DIA = 24 * 60 * 60 * 1000
+
+function leerCache(clave) {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(clave))
+    return guardado && Date.now() - guardado.fecha < UN_DIA ? guardado.lugares : null
+  } catch {
+    return null
+  }
+}
+
+function guardarCache(clave, lugares) {
+  try {
+    localStorage.setItem(clave, JSON.stringify({ fecha: Date.now(), lugares }))
+  } catch {
+    // sin espacio o bloqueado: se sigue sin cache
+  }
+}
+
+function distancia(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180
+  const x = (lon2 - lon1) * rad * Math.cos(((lat1 + lat2) * rad) / 2)
+  const y = (lat2 - lat1) * rad
+  return Math.round(Math.hypot(x, y) * 6371000)
+}
 
 export default async function cercanos(req, res) {
   const { categoria, rubro = 'todos' } = req.query
@@ -41,21 +61,42 @@ export default async function cercanos(req, res) {
     return res.status(400).json({ error: 'Datos de búsqueda incorrectos' })
   }
 
+  const [filtro, radioSugerido] = elegido
+  const pedido = Number(req.query.radio)
+  const radio = [1000, 3000, 5000, 10000].includes(pedido) ? pedido : radioSugerido
+
+  const clave = `cercanos:v5:${categoria}:${rubro}:${radio}:${lat.toFixed(3)}:${lon.toFixed(3)}`
+  const enCache = leerCache(clave)
+  if (enCache) return res.json(enCache)
+
   try {
-    const [filtro, radio] = elegido
-    const consulta = `[out:json][timeout:25];nwr(around:${radio},${lat},${lon})${filtro}["name"];out center;`
+    const consulta = `[out:json][timeout:25];nwr(around:${radio},${lat},${lon})${filtro}["name"];out center 2000;`
     const { elements } = await consultarOverpass(consulta)
 
     const lugares = elements
-      .sort((a, b) => puntos(b.tags) - puntos(a.tags))
-      .slice(0, 20)
-      .map((e) => ({
-        id: `${e.type}-${e.id}`,
-        nombre: e.tags.name,
-        direccion: [e.tags['addr:street'], e.tags['addr:housenumber']].filter(Boolean).join(' '),
-        latitud: e.center?.lat ?? e.lat,
-        longitud: e.center?.lon ?? e.lon,
-      }))
+      .filter((e) => !/\bmotel\b/i.test(e.tags.name))
+      .map((e) => {
+        const latitud = e.center?.lat ?? e.lat
+        const longitud = e.center?.lon ?? e.lon
+        return {
+          id: `${e.type}-${e.id}`,
+          nombre: e.tags.name,
+          direccion: [e.tags['addr:street'], e.tags['addr:housenumber']].filter(Boolean).join(' '),
+          latitud,
+          longitud,
+          distancia: distancia(lat, lon, latitud, longitud),
+          tipo: e.tags.amenity || e.tags.tourism,
+          telefono: e.tags.phone || e.tags['contact:phone'],
+          horarios: e.tags.opening_hours,
+          web: e.tags.website || e.tags['contact:website'],
+          commons: e.tags.wikimedia_commons,
+          wikidata: e.tags.wikidata,
+          wikipedia: e.tags.wikipedia,
+        }
+      })
+      .sort((a, b) => a.distancia - b.distancia)
+      .slice(0, 100)
+    guardarCache(clave, lugares)
     res.json(lugares)
   } catch (error) {
     console.error(error)
