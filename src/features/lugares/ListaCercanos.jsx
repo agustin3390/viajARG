@@ -6,6 +6,7 @@ import Foto from './Foto'
 import PuntoBusqueda from './PuntoBusqueda'
 import styles from './Lugares.module.css'
 import MapaPunto from './MapaPunto'
+import Espectaculos from './Espectaculos'
 
 const rubros = {
   restaurante: { todos: 'Todos', cena: 'Cena', cafeteria: 'Cafetería', heladeria: 'Heladería', pizzeria: 'Pizzería', bar: 'Bar' },
@@ -128,12 +129,13 @@ function Lista({ titulo, categoria }) {
         </button>
       </p>
       {!punto && error && <p role="alert">{error}</p>}
-            {buscar && origen ? (
+      {buscar && origen ? (
         <Resultados key={`${rubro}-${radio}-${origen.latitud}-${origen.longitud}`}
           categoria={categoria} rubro={rubro} radio={radio} ubicacion={origen} onElegir={elegirPunto} />
       ) : (
         <MapaPunto punto={punto ?? ubicacion} radio={radio} onElegir={elegirPunto} />
       )}
+      {categoria === 'actividad' && <Espectaculos />}
       <p className={styles.detalle}>Datos © colaboradores de OpenStreetMap</p>
     </main>
   )
