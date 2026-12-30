@@ -1,0 +1,50 @@
+.boton,
+.tarjeta {
+  width: 100%;
+  margin-top: 1rem;
+  border-radius: 12px;
+  background: #14467a;
+  color: #fff;
+}
+
+.boton {
+  min-height: 48px;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tarjeta {
+  box-sizing: border-box;
+  padding: 1rem;
+  border-bottom: 4px solid #f6b40e;
+}
+
+.tarjeta p {
+  margin: 0;
+}
+
+.actual {
+  font-size: 1.5rem;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.dias li {
+  display: grid;
+  font-size: 0.9rem;
+}
+
+.tarjeta .fuente {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}

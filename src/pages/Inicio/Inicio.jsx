@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import styles from "./Inicio.module.css";
+import Clima from "../../features/clima/Clima";
 
 const secciones = [
   { ruta: "/restaurantes", icono: "🍽️", titulo: "Restaurantes", texto: "Dónde comer cerca tuyo" },
@@ -25,6 +26,7 @@ function Inicio() {
           </li>
         ))}
       </ul>
+      <Clima />
     </section>
   );
 }
