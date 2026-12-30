@@ -1,23 +1,18 @@
+import MenuTarjetas from '../../components/MenuTarjetas/MenuTarjetas'
 import styles from './Lugares.module.css'
 
-const sitios = {
-  Ticketek: 'https://www.ticketek.com.ar',
-  Passline: 'https://www.passline.com',
-}
+const sitios = [
+  { ruta: 'https://www.ticketek.com.ar', icono: '🎟️', titulo: 'Ticketek' },
+  { ruta: 'https://www.passline.com', icono: '🎫', titulo: 'Passline' },
+]
 
 function Espectaculos() {
   return (
-    <section>
-      <h2>Espectáculos</h2>
-      <p className={styles.detalle}>Recitales, teatro y eventos en Argentina.</p>
-      <p className={styles.acciones}>
-        {Object.entries(sitios).map(([nombre, url]) => (
-          <a key={nombre} className={styles.boton} href={url} target="_blank" rel="noreferrer">
-            {nombre}
-          </a>
-        ))}
-      </p>
-    </section>
+    <main className={styles.pagina}>
+      <h1>🎤 ¡Que no te lo cuenten!</h1>
+      <p>Elegí dónde sacar tu entrada.</p>
+      <MenuTarjetas opciones={sitios} />
+    </main>
   )
 }
 

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import useApi from '../api/useApi'
 import useUbicacion from '../ubicacion/useUbicacion'
 import panel from '../vuelos/BuscadorVuelos.module.css'
@@ -45,12 +46,22 @@ const vacio = { texto: '', punto: null }
 
 function Viaje({ modo }) {
   const [desde, setDesde] = useState(vacio)
-  const [hasta, setHasta] = useState(vacio)
+  const { state } = useLocation()
+  const destino = state?.destino
+  const seccion = useRef(null)
+  const [hasta, setHasta] = useState(destino ?? vacio)
   const [marcando, setMarcando] = useState('desde')
   const [busqueda, setBusqueda] = useState(null)
   const [aviso, setAviso] = useState('')
   const [preparando, setPreparando] = useState(false)
   const { ubicacion, error, cargando, pedirUbicacion } = useUbicacion()
+  // al llegar desde una ficha: pide la ubicación y muestra el formulario
+  useEffect(() => {
+    if (!destino) return
+    if (!ubicacion && !cargando) pedirUbicacion()
+    seccion.current.scrollIntoView()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const origen = desde.punto ?? (!desde.texto && ubicacion
     ? { lat: ubicacion.latitud, lon: ubicacion.longitud }
@@ -109,7 +120,7 @@ function Viaje({ modo }) {
   else if (desde.texto) mapa.set('origin', desde.texto)
 
   return (
-    <section>
+    <section ref={seccion}>
       <h2>¿A dónde vas?</h2>
       <div className={panel.panel}>
         <CampoDireccion etiqueta="Desde" valor={desde} onChange={(v) => cambiar(setDesde, v)} cerca={ubicacion} onFocus={ubicar}

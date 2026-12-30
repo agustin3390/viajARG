@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { MapContainer, TileLayer, CircleMarker } from 'react-leaflet'
-import Colectivos from './Colectivos'
 import Foto from './Foto'
 import styles from './Lugares.module.css'
 
@@ -10,7 +10,7 @@ function FichaLugar({ lugar, categoria, origen, onCerrar }) {
   const dialogo = useRef(null)
   const [abierta, setAbierta] = useState(false)
 
-   useEffect(() => {
+  useEffect(() => {
     dialogo.current.showModal()
     // el mapa se crea en el cuadro siguiente, con la ficha ya visible
     const cuadro = requestAnimationFrame(() => setAbierta(true))
@@ -18,12 +18,11 @@ function FichaLugar({ lugar, categoria, origen, onCerrar }) {
   }, [])
 
   const posicion = [lugar.latitud, lugar.longitud]
-  const ruta = `https://www.google.com/maps/dir/?api=1&destination=${lugar.latitud},${lugar.longitud}`
-  const busqueda = `${lugar.nombre} ${lugar.direccion || posicion.join(',')}`
-  const resenas = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(busqueda)}`
+  const ruta = `https://www.google.com/maps/dir/?api=1&origin=${origen.latitud},${origen.longitud}&destination=${posicion.join(',')}`
   const booking = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(lugar.nombre)}`
   const web = lugar.web && (/^https?:\/\//i.test(lugar.web) ? lugar.web : `https://${lugar.web}`)
   const horarios = lugar.horarios?.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (d) => dias[d])
+  const destino = { texto: lugar.nombre, punto: { lat: lugar.latitud, lon: lugar.longitud } }
 
   return (
     <dialog ref={dialogo} className={styles.ficha} onClose={onCerrar}>
@@ -45,12 +44,13 @@ function FichaLugar({ lugar, categoria, origen, onCerrar }) {
 
       <p className={styles.acciones}>
         <a className={styles.boton} href={ruta} target="_blank" rel="noreferrer">Cómo llegar</a>
-        <a className={styles.boton} href={resenas} target="_blank" rel="noreferrer">Ver reseñas</a>
+        <Link className={styles.boton} to="/transporte?medio=colectivo" state={{ destino }}>
+          Ver colectivos
+        </Link>
         {categoria === 'hospedaje' && (
           <a className={styles.boton} href={booking} target="_blank" rel="noreferrer">Buscar en Booking</a>
         )}
       </p>
-      <Colectivos origen={origen} destino={lugar} />
     </dialog>
   )
 }

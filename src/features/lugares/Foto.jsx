@@ -5,6 +5,7 @@ const iconos = {
   restaurant: '🍽️', fast_food: '🍕', cafe: '☕', bar: '🍺', pub: '🍺', ice_cream: '🍦',
   museum: '🏛️', attraction: '🎡', viewpoint: '🌄',
   hotel: '🏨', hostel: '🛏️', guest_house: '🏠', chalet: '🛖', camp_site: '⛺',
+  pharmacy: '💊', hospital: '🏥', clinic: '🩺', police: '👮',
 }
 
 const cache = new Map()

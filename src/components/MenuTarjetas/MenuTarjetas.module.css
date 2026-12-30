@@ -1,0 +1,25 @@
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border-bottom: 4px solid #f6b40e;
+  background: #14467a;
+  color: #fff;
+  text-decoration: none;
+}
+
+.tarjeta:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.icono {
+  font-size: 2rem;
+}

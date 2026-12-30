@@ -7,6 +7,8 @@ import PuntoBusqueda from './PuntoBusqueda'
 import styles from './Lugares.module.css'
 import MapaPunto from './MapaPunto'
 import Espectaculos from './Espectaculos'
+import { useSearchParams } from 'react-router'
+import MenuTarjetas from '../../components/MenuTarjetas/MenuTarjetas'
 
 const rubros = {
   restaurante: { todos: 'Todos', cena: 'Cena', cafeteria: 'Cafetería', heladeria: 'Heladería', pizzeria: 'Pizzería', bar: 'Bar' },
@@ -62,20 +64,19 @@ function Resultados({ categoria, rubro, radio, ubicacion, onElegir }) {
   )
 }
 
-function Lista({ titulo, categoria }) {
-  const [rubro, setRubro] = useState('todos')
+const iconos = {
+  todos: '⭐', cena: '🍽️', cafeteria: '☕', heladeria: '🍦', pizzeria: '🍕', bar: '🍺',
+  museos: '🏛️', atracciones: '🎡', miradores: '🌄',
+  hotel: '🏨', hostel: '🛏️', hostal: '🏠', cabana: '🛖', camping: '⛺',
+}
+
+function Busqueda({ categoria, rubro, titulo }) {
   const [radio, setRadio] = useState('')
   const [punto, setPunto] = useState(puntoGuardado)
   const [buscar, setBuscar] = useState(false)
   const { ubicacion, error, cargando, pedirUbicacion } = useUbicacion()
 
   const origen = punto ?? (!cargando && !error ? ubicacion : null)
-
-  function elegirRubro(valor) {
-    if (valor === rubro) return
-    setRubro(valor)
-    setBuscar(false)
-  }
 
   function elegirPunto(nuevo) {
     puntoGuardado = nuevo
@@ -91,14 +92,6 @@ function Lista({ titulo, categoria }) {
   return (
     <main className={styles.pagina}>
       <h1>{titulo}</h1>
-      <div className={styles.rubros}>
-        {Object.entries(rubros[categoria]).map(([valor, texto]) => (
-          <button key={valor} type="button" className={styles.rubro}
-            aria-pressed={rubro === valor} onClick={() => elegirRubro(valor)}>
-            {texto}
-          </button>
-        ))}
-      </div>
 
       <PuntoBusqueda onElegir={elegirPunto} />
       {punto && (
@@ -130,20 +123,44 @@ function Lista({ titulo, categoria }) {
       </p>
       {!punto && error && <p role="alert">{error}</p>}
       {buscar && origen ? (
-        <Resultados key={`${rubro}-${radio}-${origen.latitud}-${origen.longitud}`}
+        <Resultados key={`${radio}-${origen.latitud}-${origen.longitud}`}
           categoria={categoria} rubro={rubro} radio={radio} ubicacion={origen} onElegir={elegirPunto} />
       ) : (
-        <MapaPunto punto={punto ?? ubicacion} radio={radio} onElegir={elegirPunto} />
+        (punto ?? ubicacion) && (
+          <MapaPunto punto={punto ?? ubicacion} radio={radio} onElegir={elegirPunto} />
+        )
       )}
-      {categoria === 'actividad' && <Espectaculos />}
       <p className={styles.detalle}>Datos © colaboradores de OpenStreetMap</p>
     </main>
   )
 }
 
-// La key reinicia la pantalla al cambiar de sección
-function ListaCercanos(props) {
-  return <Lista key={props.categoria} {...props} />
+function ListaCercanos({ titulo, categoria }) {
+  const [parametros] = useSearchParams()
+  const pedido = parametros.get('tipo')
+
+  const opciones = Object.entries(rubros[categoria]).map(([valor, texto]) => ({
+    valor, titulo: valor === 'todos' ? 'Ver todos' : texto, icono: iconos[valor],
+  }))
+  if (categoria === 'actividad') {
+    opciones.push({ valor: 'espectaculos', titulo: 'Espectáculos', icono: '🎤' })
+  }
+  const elegido = opciones.find((o) => o.valor === pedido)
+
+  if (!elegido) {
+    return (
+      <main className={styles.pagina}>
+        <h1>{titulo}</h1>
+        <MenuTarjetas opciones={opciones.map((o) => ({ ...o, ruta: `?tipo=${o.valor}` }))} />
+      </main>
+    )
+  }
+  if (pedido === 'espectaculos') return <Espectaculos />
+
+  return (
+    <Busqueda key={`${categoria}-${pedido}`} categoria={categoria} rubro={pedido}
+      titulo={pedido === 'todos' ? titulo : elegido.titulo} />
+  )
 }
 
 export default ListaCercanos
