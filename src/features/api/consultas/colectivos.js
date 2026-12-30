@@ -2,7 +2,7 @@ import consultarOverpass from './overpass.js'
 
 // modo: tipos de recorrido, radio de búsqueda y distancia máxima a la parada
 const modos = {
-  colectivo: ['bus|trolleybus', 500, 600],
+  colectivo: ['bus|trolleybus', 800, 900],
   metro: ['subway|light_rail', 1500, 1500],
   tren: ['train', 3000, 3000],
 }
@@ -43,7 +43,7 @@ export async function buscarLineas(origen, destino, modo = 'colectivo') {
     if (hayParadas && subida.indice >= bajada.indice) continue
 
     const linea = ruta.tags.ref ?? ruta.tags.name
-        const recorrido = ruta.members
+    const recorrido = ruta.members
       .filter((m) => m.type === 'way' && m.geometry && !/^(stop|platform)/.test(m.role))
       .map((m) => m.geometry.map((p) => [p.lat, p.lon]))
 
@@ -61,15 +61,22 @@ export async function buscarLineas(origen, destino, modo = 'colectivo') {
   return [...lineas.values()]
 }
 
+const guardadas = new Map()
+
 export default async function colectivos(req, res) {
   const nombres = ['lat', 'lon', 'destLat', 'destLon']
   const [lat, lon, destLat, destLon] = nombres.map((n) => Number(req.query[n]))
   if (nombres.some((n) => !req.query[n]) || ![lat, lon, destLat, destLon].every(Number.isFinite)) {
     return res.status(400).json({ error: 'Faltan coordenadas' })
   }
+  const modo = ['metro', 'tren'].includes(req.query.modo) ? req.query.modo : 'colectivo'
+  const clave = [modo, ...[lat, lon, destLat, destLon].map((n) => n.toFixed(4))].join(':')
+  if (guardadas.has(clave)) return res.json(guardadas.get(clave))
+
   try {
-    const modo = ['metro', 'tren'].includes(req.query.modo) ? req.query.modo : 'colectivo'
-    res.json(await buscarLineas({ lat, lon }, { lat: destLat, lon: destLon }, modo))
+    const lineas = await buscarLineas({ lat, lon }, { lat: destLat, lon: destLon }, modo)
+    guardadas.set(clave, lineas)
+    res.json(lineas)
   } catch (error) {
     console.error(error)
     res.status(502).json({ error: 'No se pudieron buscar colectivos' })
