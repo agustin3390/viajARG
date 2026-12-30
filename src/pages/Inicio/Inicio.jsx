@@ -7,6 +7,7 @@ const secciones = [
   { ruta: "/actividades", icono: "🎭", titulo: "Actividades", texto: "Qué hacer en la zona" },
   { ruta: "/hospedaje", icono: "🛏️", titulo: "Hospedaje", texto: "Hoteles, hostels y cabañas" },
   { ruta: "/transporte", icono: "🚌", titulo: "Transporte", texto: "Colectivos y vuelos" },
+  { ruta: "/emergencias", icono: "🚑", titulo: "Emergencias", texto: "Farmacias, hospitales y comisarías" },
 ];
 
 function Inicio() {
